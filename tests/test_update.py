@@ -81,6 +81,10 @@ async def test_update_coverage_gaps(hass, test_charger, mock_ws_start):
     coordinator.data = None
     assert update.installed_version is None
 
+    # Test release_notes when fw_coordinator data is missing
+    fw_coordinator.data = None
+    assert update.release_notes() is None
+
 
 async def test_update_install(hass, test_charger, mock_ws_start):
     """Test update install service."""

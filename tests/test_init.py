@@ -614,6 +614,23 @@ async def test_setup_entry_auth_failed(hass, test_charger, mock_ws_start):
         )
 
 
+async def test_setup_entry_first_refresh_serial_connection_error(
+    hass, test_charger, mock_ws_start
+):
+    """Test _async_first_refresh falls back to entry_id on test_and_get error."""
+    entry = MockConfigEntry(domain=DOMAIN, data=CONFIG_DATA, version=2)
+
+    with patch(
+        "custom_components.openevse.OpenEVSE.test_and_get",
+        side_effect=[{"model": "OpenEVSE", "serial": "1234"}, TimeoutError("Timeout")],
+    ):
+        entry.add_to_hass(hass)
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+
+        assert entry.state == ConfigEntryState.LOADED
+
+
 async def test_coordinator_parse_errors(hass, test_charger, mock_ws_start, caplog):
     """Test parsing sensors handles missing attributes/errors without crashing."""
     entry = MockConfigEntry(domain=DOMAIN, data=CONFIG_DATA, version=2)
