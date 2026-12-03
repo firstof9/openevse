@@ -62,17 +62,6 @@ async def async_setup_entry(
     manager: OpenEVSE = config_entry.runtime_data.manager
     coordinator: DataUpdateCoordinator = config_entry.runtime_data.coordinator
 
-    logger = OpenEVSELoggerAdapter(
-        _LOGGER, {"device_name": config_entry.data.get(CONF_NAME_CONST, "OpenEVSE")}
-    )
-
-    if not manager.version_check("4.0.0"):
-        logger.debug(
-            "Skipping calendar platform: firmware version does not meet minimum "
-            "requirement (4.0.0)"
-        )
-        return
-
     async_add_entities(
         [OpenEVSECalendarEntity(hass, config_entry, coordinator, manager)]
     )
@@ -83,6 +72,7 @@ class OpenEVSECalendarEntity(CoordinatorEntity, OpenEVSEEntity, CalendarEntity):
 
     _attr_has_entity_name = True
     _attr_name = "Schedule"
+    _min_version = "4.0.0"
     _attr_supported_features = (
         CalendarEntityFeature.CREATE_EVENT
         | CalendarEntityFeature.DELETE_EVENT
@@ -110,6 +100,13 @@ class OpenEVSECalendarEntity(CoordinatorEntity, OpenEVSEEntity, CalendarEntity):
         )
         self._events_cache: list[dict[str, Any]] = []
         self._last_schedule_version: int | None = None
+
+    @property
+    def available(self) -> bool:
+        """Return if entity is available."""
+        if not self._check_version_supported(self.manager):
+            return False
+        return super().available
 
     @property
     def _local_tz(self) -> datetime.tzinfo:

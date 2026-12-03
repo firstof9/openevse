@@ -579,7 +579,7 @@ async def test_firmware_check_coordinator(hass):
 
 
 async def test_setup_entry_not_ready(hass, test_charger, mock_ws_start):
-    """Test setup entry sets state to SETUP_RETRY on update failure."""
+    """Test setup entry loads without blocking when initial background refresh fails."""
     entry = MockConfigEntry(domain=DOMAIN, data=CONFIG_DATA, version=2)
 
     # Mock OpenEVSE.update to raise exception (simulating connection failure)
@@ -588,16 +588,15 @@ async def test_setup_entry_not_ready(hass, test_charger, mock_ws_start):
         side_effect=Exception("Connection Error"),
     ):
         entry.add_to_hass(hass)
-        await hass.config_entries.async_setup(entry.entry_id)
+        assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
-        # The exception is caught by HA, so we check the entry state
-        # instead of asserting raises
-        assert entry.state == ConfigEntryState.SETUP_RETRY
+        assert entry.state == ConfigEntryState.LOADED
+        assert entry.runtime_data.coordinator.last_update_success is False
 
 
 async def test_setup_entry_auth_failed(hass, test_charger, mock_ws_start):
-    """Test setup entry sets state to SETUP_ERROR on AuthenticationError."""
+    """Test setup entry handles AuthenticationError during background refresh."""
     entry = MockConfigEntry(domain=DOMAIN, data=CONFIG_DATA, version=2)
 
     with patch(
@@ -605,10 +604,14 @@ async def test_setup_entry_auth_failed(hass, test_charger, mock_ws_start):
         side_effect=AuthenticationError("Authentication Error"),
     ):
         entry.add_to_hass(hass)
-        await hass.config_entries.async_setup(entry.entry_id)
+        assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
-        assert entry.state == ConfigEntryState.SETUP_ERROR
+        assert entry.state == ConfigEntryState.LOADED
+        assert entry.runtime_data.coordinator.last_update_success is False
+        assert isinstance(
+            entry.runtime_data.coordinator.last_exception, ConfigEntryAuthFailed
+        )
 
 
 async def test_coordinator_parse_errors(hass, test_charger, mock_ws_start, caplog):
