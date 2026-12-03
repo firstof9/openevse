@@ -227,8 +227,8 @@ async def test_calendar_get_schedule_errors(hass, test_charger, mock_ws_start):
     )
     assert events == []
 
-    # 2. General Exception
-    manager.get_schedule = AsyncMock(side_effect=Exception("Network error"))
+    # 2. Connection error
+    manager.get_schedule = AsyncMock(side_effect=TimeoutError("Network error"))
     events = await calendar_entity.async_get_events(
         hass,
         datetime.datetime.now(datetime.UTC),
