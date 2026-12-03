@@ -20,8 +20,9 @@ from homeassistant.helpers.update_coordinator import (
     DataUpdateCoordinator,
 )
 from openevsehttp.__main__ import OpenEVSE
+from openevsehttp.exceptions import OpenEVSEError
 
-from .const import CONF_NAME
+from .const import CONF_NAME, CONNECTION_ERRORS
 from .entity import OpenEVSEEntity
 from .models import OpenEVSEConfigEntry
 
@@ -135,7 +136,7 @@ class OpenEVSEUpdateEntity(CoordinatorEntity, OpenEVSEEntity, UpdateEntity):
 
         try:
             await self._manager.update_firmware(firmware_url=firmware_url)
-        except Exception as err:
+        except (*CONNECTION_ERRORS, OpenEVSEError, RuntimeError, ValueError) as err:
             raise HomeAssistantError(
                 f"Failed to install firmware update: {err}"
             ) from err
@@ -156,7 +157,7 @@ class OpenEVSEUpdateEntity(CoordinatorEntity, OpenEVSEEntity, UpdateEntity):
                 if not self._manager.ota_update:
                     _LOGGER.debug("Update complete, stopping progress polling")
                     break
-            except Exception as err:
+            except (*CONNECTION_ERRORS, OpenEVSEError, RuntimeError, ValueError) as err:
                 _LOGGER.debug(
                     "Error polling update progress (expected during reboot): %s",
                     err,

@@ -23,9 +23,14 @@ from homeassistant.helpers.update_coordinator import (
     DataUpdateCoordinator,
 )
 from openevsehttp.__main__ import OpenEVSE
-from openevsehttp.exceptions import CommandFailedError, UnsupportedFeature
+from openevsehttp.exceptions import (
+    CommandFailedError,
+    OpenEVSEError,
+    UnsupportedFeature,
+)
 
 from .const import CONF_NAME as CONF_NAME_CONST
+from .const import CONNECTION_ERRORS
 from .entity import OpenEVSEEntity
 from .logger import OpenEVSELoggerAdapter
 from .models import OpenEVSEConfigEntry
@@ -143,7 +148,7 @@ class OpenEVSECalendarEntity(CoordinatorEntity, OpenEVSEEntity, CalendarEntity):
         except UnsupportedFeature:
             self.logger.debug("get_schedule is not supported on this firmware version")
             return []
-        except Exception as err:
+        except (*CONNECTION_ERRORS, OpenEVSEError, RuntimeError, ValueError) as err:
             self.logger.warning(
                 "Error fetching schedule from OpenEVSE (%s): %s",
                 type(err).__name__,
