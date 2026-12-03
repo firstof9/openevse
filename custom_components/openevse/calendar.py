@@ -23,11 +23,7 @@ from homeassistant.helpers.update_coordinator import (
     DataUpdateCoordinator,
 )
 from openevsehttp.__main__ import OpenEVSE
-from openevsehttp.exceptions import (
-    CommandFailedError,
-    OpenEVSEError,
-    UnsupportedFeature,
-)
+from openevsehttp.exceptions import OpenEVSEError, UnsupportedFeature
 
 from .const import CONF_NAME as CONF_NAME_CONST
 from .const import CONNECTION_ERRORS
@@ -316,7 +312,7 @@ class OpenEVSECalendarEntity(CoordinatorEntity, OpenEVSEEntity, CalendarEntity):
 
         try:
             await self.manager.set_schedule(event_payload)
-        except (CommandFailedError, Exception) as err:
+        except (*CONNECTION_ERRORS, OpenEVSEError, RuntimeError, ValueError) as err:
             self.logger.error(
                 "Failed to create OpenEVSE schedule (%s): %s",
                 type(err).__name__,
@@ -338,7 +334,7 @@ class OpenEVSECalendarEntity(CoordinatorEntity, OpenEVSEEntity, CalendarEntity):
 
         try:
             await self.manager.delete_schedule(event_id)
-        except (CommandFailedError, Exception) as err:
+        except (*CONNECTION_ERRORS, OpenEVSEError, RuntimeError, ValueError) as err:
             self.logger.error(
                 "Failed to delete OpenEVSE schedule %s (%s): %s",
                 event_id,
@@ -363,7 +359,7 @@ class OpenEVSECalendarEntity(CoordinatorEntity, OpenEVSEEntity, CalendarEntity):
 
         try:
             await self.manager.set_schedule(event_payload, event_id=event_id)
-        except (CommandFailedError, Exception) as err:
+        except (*CONNECTION_ERRORS, OpenEVSEError, RuntimeError, ValueError) as err:
             self.logger.error(
                 "Failed to update OpenEVSE schedule %s (%s): %s",
                 event_id,
