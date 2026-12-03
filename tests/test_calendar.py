@@ -101,7 +101,7 @@ async def test_calendar_setup_and_events(hass, test_charger, mock_ws_start):
 async def test_calendar_setup_unsupported_firmware(
     hass, test_charger_v2, mock_ws_start
 ):
-    """Test calendar entity is not loaded on firmware < 4.0.0."""
+    """Test calendar entity is unavailable on firmware < 4.0.0."""
     entry = MockConfigEntry(
         domain=DOMAIN,
         title=CHARGER_NAME,
@@ -112,8 +112,10 @@ async def test_calendar_setup_unsupported_firmware(
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
 
-    # Firmware v2 should skip calendar registration
-    assert len(hass.states.async_entity_ids(CALENDAR_DOMAIN)) == 0
+    # Firmware v2 should mark calendar entity as unavailable
+    state = hass.states.get("calendar.openevse_schedule")
+    assert state is not None
+    assert state.state == "unavailable"
 
 
 async def test_calendar_create_update_delete_events(hass, test_charger, mock_ws_start):

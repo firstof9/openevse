@@ -28,7 +28,7 @@ from homeassistant.core import (
     HomeAssistant,
     callback,
 )
-from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
+from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import issue_registry as ir
@@ -268,6 +268,57 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     return True
 
 
+async def _async_first_refresh(
+    hass: HomeAssistant,
+    config_entry: OpenEVSEConfigEntry,
+    logger: OpenEVSELoggerAdapter,
+) -> None:
+    """Perform initial data refresh and post-connection setup in the background."""
+    runtime_data = config_entry.runtime_data
+    coordinator = runtime_data.coordinator
+    fw_coordinator = runtime_data.fw_coordinator
+    manager = runtime_data.manager
+
+    await coordinator.async_refresh()
+
+    if coordinator.last_update_success:
+        model_info, sw_version = await get_firmware(manager, logger)
+
+        try:
+            data = await manager.test_and_get()
+            serial = data["serial"]
+        except MissingSerial:
+            logger.info("Unable to find serial number.")
+            serial = config_entry.entry_id
+        except CONNECTION_ERRORS as err:
+            logger.debug(CONNECTION_ERROR, err)
+            serial = config_entry.entry_id
+
+        device_registry = dr.async_get(hass)
+        device_registry.async_get_or_create(
+            config_entry_id=config_entry.entry_id,
+            connections={(DOMAIN, config_entry.entry_id)},
+            identifiers={(DOMAIN, serial)},
+            name=config_entry.data[CONF_NAME],
+            manufacturer="OpenEVSE",
+            model=model_info,
+            sw_version=sw_version,
+            configuration_url=getattr(manager, "url", None),
+        )
+
+        # Only register services if supported by firmware
+        if manager.version_check("4.1.0"):
+            services = OpenEVSEServices(hass, config_entry)
+            services.async_register()
+        else:
+            logger.debug(
+                "Skipping service registration: firmware version does not meet "
+                "minimum requirement (4.1.0)"
+            )
+
+    await fw_coordinator.async_refresh()
+
+
 async def async_setup_entry(
     hass: HomeAssistant, config_entry: OpenEVSEConfigEntry
 ) -> bool:
@@ -293,47 +344,23 @@ async def async_setup_entry(
         unsub_listeners=[],
     )
 
-    # Fetch initial data so we have data when entities subscribe
-    await coordinator.async_refresh()
-    await fw_coordinator.async_refresh()
-
-    if not coordinator.last_update_success:
-        if isinstance(coordinator.last_exception, ConfigEntryAuthFailed):
-            raise coordinator.last_exception
-        raise ConfigEntryNotReady
-
-    model_info, sw_version = await get_firmware(manager, logger)
-
-    try:
-        data = await manager.test_and_get()
-        serial = data["serial"]
-    except MissingSerial:
-        logger.info("Unable to find serial number.")
-        serial = config_entry.entry_id
-
     device_registry = dr.async_get(hass)
     device_registry.async_get_or_create(
         config_entry_id=config_entry.entry_id,
         connections={(DOMAIN, config_entry.entry_id)},
-        identifiers={(DOMAIN, serial)},
         name=config_entry.data[CONF_NAME],
         manufacturer="OpenEVSE",
-        model=model_info,
-        sw_version=sw_version,
         configuration_url=getattr(manager, "url", None),
     )
 
-    await hass.config_entries.async_forward_entry_setups(config_entry, PLATFORMS)
+    # Fetch initial data in the background so setup and HA startup don't block
+    config_entry.async_create_background_task(
+        hass,
+        _async_first_refresh(hass, config_entry, logger),
+        f"{DOMAIN}_{config_entry.entry_id}_first_refresh",
+    )
 
-    # Only register services if supported by firmware
-    if manager.version_check("4.1.0"):
-        services = OpenEVSEServices(hass, config_entry)
-        services.async_register()
-    else:
-        logger.debug(
-            "Skipping service registration: firmware version does not meet "
-            "minimum requirement (4.1.0)"
-        )
+    await hass.config_entries.async_forward_entry_setups(config_entry, PLATFORMS)
 
     options = config_entry.options
     sensors = [

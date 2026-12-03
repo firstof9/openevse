@@ -100,7 +100,9 @@ class OpenEVSEUpdateEntity(CoordinatorEntity, OpenEVSEEntity, UpdateEntity):
 
     def release_notes(self) -> str | None:
         """Release notes."""
-        return self.fw_coordinator.data.get("release_notes", None)
+        if self.fw_coordinator.data is not None:
+            return self.fw_coordinator.data.get("release_notes", None)
+        return None
 
     @property
     def release_url(self) -> str | None:
