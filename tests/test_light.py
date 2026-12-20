@@ -10,7 +10,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.openevse.const import DOMAIN, LIGHT_TYPES
 from custom_components.openevse.entity import OpenEVSELightEntityDescription
-from custom_components.openevse.light import OpenEVSELight
+from custom_components.openevse.light import OpenEVSELight, async_setup_entry
 
 from .conftest import TEST_URL_CONFIG
 from .const import CONFIG_DATA
@@ -228,3 +228,17 @@ async def test_light_available_version_check(hass, test_charger, mock_ws_start):
         await hass.async_block_till_done()
         state = hass.states.get(entity_id)
         assert state.state == "unavailable"
+
+
+async def test_light_setup_no_data(hass, test_charger, mock_ws_start):
+    """Test light platform setup when coordinator.data is None."""
+    entry = MockConfigEntry(domain=DOMAIN, data=CONFIG_DATA)
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    entry.runtime_data.coordinator.data = None
+    added_entities = []
+
+    await async_setup_entry(hass, entry, added_entities.extend)
+    assert added_entities == []
