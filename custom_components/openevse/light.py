@@ -41,11 +41,12 @@ async def async_setup_entry(
 
     entities: list[LightEntity] = []
 
-    for description in LIGHT_TYPES:
-        if description.key in coordinator.data:
-            entities.append(
-                OpenEVSELight(config_entry, coordinator, description, manager)
-            )
+    if coordinator.data:
+        for description in LIGHT_TYPES:
+            if description.key in coordinator.data:
+                entities.append(
+                    OpenEVSELight(config_entry, coordinator, description, manager)
+                )
     async_add_entities(entities)
 
 
