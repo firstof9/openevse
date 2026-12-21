@@ -2,7 +2,7 @@
 pytest-homeassistant-custom-component
 mypy==2.4.1
 ruff==0.17.7
-tox==4.69.1
+tox==4.70.0
 pytest<10
 aiohttp_cors
 zeroconf
