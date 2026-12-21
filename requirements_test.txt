@@ -1,6 +1,6 @@
 -r requirements.txt
 pytest-homeassistant-custom-component
-mypy==2.4.1
+mypy==2.5.0
 ruff==0.17.7
 tox==4.69.1
 pytest<10
