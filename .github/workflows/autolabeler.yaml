@@ -22,6 +22,8 @@ concurrency:
 jobs:
   autolabel:
     name: 'Autolabel PR'
+    # Skip Dependabot PRs since GITHUB_TOKEN is read-only for them on pull_request
+    if: github.actor != 'dependabot[bot]'
     permissions:
       contents: read
       pull-requests: write
