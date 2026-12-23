@@ -8,3 +8,4 @@ aiohttp_cors
 zeroconf
 prek==0.6.1
 pycares>=5.2.1,<6.0.0  # Pin <5.0.0 for aiodns compatibility, >=4.11.0 for py3.13
+habluetooth<10  # Pin <10 until pytest-homeassistant-custom-component updates mock_bluetooth_adapters
