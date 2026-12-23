@@ -5,7 +5,7 @@ name: 'Autolabeler'
 
 # yamllint disable-line rule:truthy
 on:
-  pull_request:
+  pull_request_target:
     types:
       - opened
       - synchronize
@@ -22,8 +22,8 @@ concurrency:
 jobs:
   autolabel:
     name: 'Autolabel PR'
-    # Skip Dependabot PRs since GITHUB_TOKEN is read-only for them on pull_request
-    if: github.actor != 'dependabot[bot]'
+    # SECURITY: pull_request_target with write permissions is safe here because
+    # the autolabeler action does NOT checkout any code from the PR.
     permissions:
       contents: read
       pull-requests: write
