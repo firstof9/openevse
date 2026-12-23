@@ -11,12 +11,6 @@ on:
       - synchronize
       - reopened
       - edited
-  pull_request_target:
-    types:
-      - opened
-      - synchronize
-      - reopened
-      - edited
 
 permissions: {}
 
@@ -28,16 +22,6 @@ concurrency:
 jobs:
   autolabel:
     name: 'Autolabel PR'
-    # Run on pull_request_target for forks, pull_request for
-    # same-repo PRs to prevent duplicate runs
-    # yamllint disable rule:line-length
-    if: >
-      (github.event_name == 'pull_request_target' && github.event.pull_request.head.repo.fork) ||
-      (github.event_name == 'pull_request' && !github.event.pull_request.head.repo.fork)
-    # yamllint enable rule:line-length
-    # SECURITY: pull_request_target with write permissions is safe
-    # here because the autolabeler action does NOT checkout any code
-    # from the PR — it only reads the PR title/body via GitHub API.
     permissions:
       contents: read
       pull-requests: write
@@ -46,9 +30,9 @@ jobs:
     steps:
       # Harden the runner used by this workflow
       # yamllint disable-line rule:line-length
-      - uses: step-security/harden-runner@fe104658747b27e96e4f7e80cd0a94068e53901d # v2.16.1
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           egress-policy: 'audit'
 
       # yamllint disable-line rule:line-length
-      - uses: release-drafter/release-drafter/autolabeler@139054aeaa9adc52ab36ddf67437541f039b88e2 # v7.1.1
+      - uses: release-drafter/release-drafter/autolabeler@219950ee989b0cc9e6515de35a006bb6686309b7 # v8.0.0
