@@ -11,12 +11,6 @@ on:
       - synchronize
       - reopened
       - edited
-  pull_request_target:
-    types:
-      - opened
-      - synchronize
-      - reopened
-      - edited
 
 permissions: {}
 
@@ -28,16 +22,6 @@ concurrency:
 jobs:
   autolabel:
     name: 'Autolabel PR'
-    # Run on pull_request_target for forks, pull_request for
-    # same-repo PRs to prevent duplicate runs
-    # yamllint disable rule:line-length
-    if: >
-      (github.event_name == 'pull_request_target' && github.event.pull_request.head.repo.fork) ||
-      (github.event_name == 'pull_request' && !github.event.pull_request.head.repo.fork)
-    # yamllint enable rule:line-length
-    # SECURITY: pull_request_target with write permissions is safe
-    # here because the autolabeler action does NOT checkout any code
-    # from the PR — it only reads the PR title/body via GitHub API.
     permissions:
       contents: read
       pull-requests: write
