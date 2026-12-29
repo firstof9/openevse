@@ -13,7 +13,7 @@ from homeassistant.components.update import (
 )
 from homeassistant.components.update import DOMAIN as UPDATE_DOMAIN
 from homeassistant.exceptions import HomeAssistantError
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.openevse.const import (
     DOMAIN,
@@ -61,7 +61,7 @@ async def test_update_entity(
         }
     )
     result = await ws_client.receive_json()
-    assert result["result"] == FW_DATA["release_notes"]
+    assert result["result"]["release_notes"] == FW_DATA["release_notes"]
 
 
 async def test_update_coverage_gaps(hass, test_charger, mock_ws_start):

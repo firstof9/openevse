@@ -7,7 +7,7 @@ from homeassistant.components.button import DOMAIN as BUTTON_DOMAIN
 from homeassistant.components.button import SERVICE_PRESS
 from homeassistant.exceptions import HomeAssistantError
 from openevsehttp.exceptions import CommandFailedError
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.openevse.const import DOMAIN
 

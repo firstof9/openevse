@@ -7,7 +7,7 @@ import pytest
 from homeassistant.components.calendar import DOMAIN as CALENDAR_DOMAIN
 from homeassistant.exceptions import HomeAssistantError
 from openevsehttp.exceptions import CommandFailedError, UnsupportedFeature
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.openevse.const import DOMAIN
 

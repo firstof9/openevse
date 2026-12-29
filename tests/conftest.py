@@ -19,7 +19,7 @@ from homeassistant.core import (
     HomeAssistant,
 )
 from homeassistant.setup import async_setup_component
-from pytest_homeassistant_custom_component.test_util.aiohttp import (
+from pytest_homeassistant.test_util.aiohttp import (
     AiohttpClientMocker,
     AiohttpClientMockResponse,
 )
@@ -32,7 +32,7 @@ from .typing import (
     WebSocketGenerator,
 )
 
-pytest_plugins = "pytest_homeassistant_custom_component"
+pytest_plugins = "pytest_homeassistant"
 
 # Patch AiohttpClientMockResponse to have request_info, history, and connection
 # for Python 3.14 / aiohttp compatibility

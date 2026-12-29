@@ -104,7 +104,7 @@ def _parse_power_state(state) -> int | None:
         return None
     try:
         val = float(state.state)
-    except (ValueError, TypeError):
+    except ValueError, TypeError:
         return None
 
     unit = state.attributes.get("unit_of_measurement")
@@ -146,7 +146,7 @@ def _get_numeric_sensor_value(
         return None
     try:
         return round(float(raw))
-    except (ValueError, TypeError):
+    except ValueError, TypeError:
         logger.warning(NON_NUMERIC_WARN, label, raw)
         return None
 
@@ -759,7 +759,7 @@ class OpenEVSEUpdateCoordinator(DataUpdateCoordinator):
                     value,
                 )
                 data[key] = value
-            except (ValueError, KeyError, UnsupportedFeature):
+            except ValueError, KeyError, UnsupportedFeature:
                 self.logger.debug("Could not update status for %s", key)
                 continue
         return data
@@ -810,7 +810,7 @@ class OpenEVSEUpdateCoordinator(DataUpdateCoordinator):
                     sensor_property,
                     data[key],
                 )
-            except (ValueError, KeyError, UnsupportedFeature):
+            except ValueError, KeyError, UnsupportedFeature:
                 self.logger.debug("Could not update status for %s", key)
                 continue
         return data

@@ -197,7 +197,7 @@ class OpenEVSECalendarEntity(CoordinatorEntity, OpenEVSEEntity, CalendarEntity):
                     time_parts[2] if len(time_parts) > 2 else 0,
                     tzinfo=local_tz,
                 )
-            except (ValueError, IndexError):
+            except ValueError, IndexError:
                 continue
 
             # Default duration: 1 hour if not specified

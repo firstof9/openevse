@@ -15,7 +15,7 @@ from openevsehttp.exceptions import (
     EndpointNotFound,
     ParseJSONError,
 )
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.openevse.const import (
     ATTR_AUTO_RELEASE,
@@ -628,7 +628,7 @@ async def test_set_time_no_parameters(
     _, device_id = await _setup_service_entry(hass, mock_aioclient, entity_registry)
 
     with pytest.raises(
-        vol.Invalid, match="(must contain at least one of|at least one of)"
+        vol.Invalid, match=r"(must contain at least one of|at least one of)"
     ):
         await hass.services.async_call(
             DOMAIN,
@@ -835,7 +835,7 @@ async def test_set_rfid_user_no_name_or_person(
     _, device_id = await _setup_service_entry(hass, mock_aioclient, entity_registry)
 
     with pytest.raises(
-        vol.Invalid, match="(must contain at least one of|at least one of)"
+        vol.Invalid, match=r"(must contain at least one of|at least one of)"
     ):
         await hass.services.async_call(
             DOMAIN,
@@ -1751,7 +1751,7 @@ async def test_service_invalid_entity_id(
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
 
-    with pytest.raises(ValueError, match="Entity ID sensor.nonexistent is not valid"):
+    with pytest.raises(ValueError, match=r"Entity ID sensor\.nonexistent is not valid"):
         await hass.services.async_call(
             DOMAIN,
             SERVICE_SET_OVERRIDE,

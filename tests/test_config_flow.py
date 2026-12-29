@@ -1,5 +1,6 @@
 """Test config flow."""
 
+from contextlib import contextmanager
 from ipaddress import ip_address
 from unittest.mock import ANY, AsyncMock, MagicMock, patch
 
@@ -11,7 +12,7 @@ from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers.selector import FileSelectorConfig
 from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 from openevsehttp.exceptions import AuthenticationError, CommandFailedError
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.openevse.config_flow import OpenEVSEFileSelector
 from custom_components.openevse.const import DOMAIN
@@ -868,8 +869,6 @@ async def test_options_flow_certificate_from_file(hass, test_charger, mock_ws_st
 
         def read_text(self, encoding: str = "utf-8") -> str:
             return self._content
-
-    from contextlib import contextmanager
 
     @contextmanager
     def mock_process_uploaded_file(_hass, file_id: str):
