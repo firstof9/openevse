@@ -1,1 +1,1 @@
-python-openevse-http==1.9.2
+python-openevse-http==1.9.3
