@@ -47,8 +47,7 @@ categories:
       labels:
         - "code-quality"
         - "refactor"
-  - title: "patch-version-resolver"
-    type: version-resolver
+  - type: version-resolver
     semver-increment: "patch"
     when:
       labels:
