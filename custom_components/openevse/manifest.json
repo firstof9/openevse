@@ -22,7 +22,7 @@
     "openevsehttp"
   ],
   "requirements": [
-    "python-openevse-http==1.9.1"
+    "python-openevse-http==1.9.3"
   ],
   "version": "0.0.0-dev",
   "zeroconf": [
