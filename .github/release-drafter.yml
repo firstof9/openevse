@@ -1,6 +1,6 @@
 name-template: "$RESOLVED_VERSION"
 tag-template: "$RESOLVED_VERSION"
-change-template: "- $CHANGE_TITLE @$CHANGE_AUTHOR (#$CHANGE_NUMBER)"
+pr-template: "- $CHANGE_TITLE @$CHANGE_AUTHOR (#$PR_NUMBER)"
 sort-direction: ascending
 categories:
   - title: "💥 Breaking Change 💥"
@@ -47,8 +47,7 @@ categories:
       labels:
         - "code-quality"
         - "refactor"
-  - title: "patch-version-resolver"
-    type: version-resolver
+  - type: version-resolver
     semver-increment: "patch"
     when:
       labels:
