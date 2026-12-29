@@ -167,12 +167,12 @@ class OpenEVSESelect(CoordinatorEntity, OpenEVSEEntity, SelectEntity):
             try:
                 raw_min = data.get("min_amps")
                 amps_min = round(float(raw_min)) if raw_min is not None else 6
-            except (ValueError, TypeError):
+            except ValueError, TypeError:
                 amps_min = 6
             try:
                 raw_max = data.get("max_amps")
                 amps_max = round(float(raw_max)) if raw_max is not None else 48
-            except (ValueError, TypeError):
+            except ValueError, TypeError:
                 amps_max = 48
             amps_max += 1
             options = [str(item) for item in range(amps_min, amps_max)]

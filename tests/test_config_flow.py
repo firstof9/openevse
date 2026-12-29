@@ -1,5 +1,6 @@
 """Test config flow."""
 
+from contextlib import contextmanager
 from ipaddress import ip_address
 from unittest.mock import ANY, AsyncMock, MagicMock, patch
 
@@ -868,8 +869,6 @@ async def test_options_flow_certificate_from_file(hass, test_charger, mock_ws_st
 
         def read_text(self, encoding: str = "utf-8") -> str:
             return self._content
-
-    from contextlib import contextmanager
 
     @contextmanager
     def mock_process_uploaded_file(_hass, file_id: str):

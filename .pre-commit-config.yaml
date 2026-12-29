@@ -8,9 +8,10 @@ repos:
       - id: trailing-whitespace
       - id: check-added-large-files
       - id: debug-statements
+        language_version: python3.14
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.9.7
+    rev: v0.17.8
     hooks:
       - id: ruff
         args: [--fix, --exit-non-zero-on-fix]

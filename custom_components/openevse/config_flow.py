@@ -363,7 +363,7 @@ class OpenEVSEOptionsFlowHandler(config_entries.OptionsFlow):
         try:
             with process_uploaded_file(self.hass, value) as file_path:
                 return file_path.read_text(encoding="utf-8")
-        except (ValueError, OSError, UnicodeDecodeError):
+        except ValueError, OSError, UnicodeDecodeError:
             return value
 
     async def _async_handle_certificate_step(
@@ -401,7 +401,7 @@ class OpenEVSEOptionsFlowHandler(config_entries.OptionsFlow):
                 errors["base"] = "communication"
             except CommandFailedError:
                 errors["base"] = "command_failed"
-            except (OSError, ValueError, RuntimeError):
+            except OSError, ValueError, RuntimeError:
                 _LOGGER.exception("Unexpected error uploading %s", step_id)
                 errors["base"] = "unknown"
 
