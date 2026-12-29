@@ -10,4 +10,4 @@ aiohttp_cors
 zeroconf
 prek==0.6.2
 pycares>=5.2.1,<6.0.0  # Pin <6.0.0 for aiodns compatibility
-habluetooth<10
+habluetooth<11
