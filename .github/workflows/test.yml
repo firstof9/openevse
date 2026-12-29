@@ -51,7 +51,6 @@ jobs:
       matrix:
         python-version:
           - "3.14"
-          - "3.13"
 
     steps:
       - name: 📥 Checkout the repository

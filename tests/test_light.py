@@ -6,7 +6,7 @@ import pytest
 from homeassistant.components.light import ATTR_BRIGHTNESS
 from homeassistant.components.light import DOMAIN as LIGHT_DOMAIN
 from homeassistant.exceptions import HomeAssistantError
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.openevse.const import DOMAIN, LIGHT_TYPES
 from custom_components.openevse.entity import OpenEVSELightEntityDescription

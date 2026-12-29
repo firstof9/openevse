@@ -15,7 +15,7 @@ from openevsehttp.exceptions import (
     EndpointNotFound,
     ParseJSONError,
 )
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.openevse.const import (
     ATTR_AUTO_RELEASE,
