@@ -39,15 +39,29 @@ async def async_setup_entry(
     coordinator = config_entry.runtime_data.coordinator
     manager = config_entry.runtime_data.manager
 
-    entities: list[LightEntity] = []
+    added: set[str] = set()
 
-    if coordinator.data:
+    @callback
+    def _async_add_supported_lights() -> None:
+        """Add lights once the charger reports them.
+
+        The first refresh runs in the background, so data may not be available yet.
+        """
+        data = coordinator.data or {}
+        entities: list[LightEntity] = []
         for description in LIGHT_TYPES:
-            if description.key in coordinator.data:
+            if description.key in data and description.key not in added:
+                added.add(description.key)
                 entities.append(
                     OpenEVSELight(config_entry, coordinator, description, manager)
                 )
-    async_add_entities(entities)
+        if entities:
+            async_add_entities(entities)
+
+    config_entry.async_on_unload(
+        coordinator.async_add_listener(_async_add_supported_lights)
+    )
+    _async_add_supported_lights()
 
 
 class OpenEVSELight(CoordinatorEntity, OpenEVSEEntity, LightEntity):

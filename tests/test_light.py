@@ -242,3 +242,31 @@ async def test_light_setup_no_data(hass, test_charger, mock_ws_start):
 
     await async_setup_entry(hass, entry, added_entities.extend)
     assert added_entities == []
+
+
+async def test_light_added_after_deferred_refresh(hass, test_charger, mock_ws_start):
+    """Test the light is added once data arrives after platform setup."""
+    entry = MockConfigEntry(domain=DOMAIN, data=CONFIG_DATA)
+    entry.add_to_hass(hass)
+    entity_id = "light.openevse_led_brightness"
+
+    # Hold back the initial refresh so the platforms are set up without data
+    with patch("custom_components.openevse._async_first_refresh", AsyncMock()):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+
+    assert hass.states.get(entity_id) is None
+
+    coordinator = entry.runtime_data.coordinator
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+
+    state = hass.states.get(entity_id)
+    assert state
+    assert state.state == "on"
+    assert state.attributes[ATTR_BRIGHTNESS] == 64
+
+    # Later updates must not add the entity again
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    assert len(hass.states.async_entity_ids(LIGHT_DOMAIN)) == 1
