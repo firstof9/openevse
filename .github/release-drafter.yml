@@ -4,37 +4,56 @@ change-template: "- $CHANGE_TITLE @$CHANGE_AUTHOR (#$CHANGE_NUMBER)"
 sort-direction: ascending
 categories:
   - title: "💥 Breaking Change 💥"
-    labels:
-      - "breaking-change"
+    semver-increment: "major"
+    when:
+      labels:
+        - "breaking-change"
   - title: "✨ New Features ✨"
-    labels:
-      - "enhancement"
-      - "feature"
+    semver-increment: "minor"
+    when:
+      labels:
+        - "enhancement"
+        - "feature"
   - title: "🐛 Bug Fixes 🐛"
-    labels:
-      - "fix"
-      - "bugfix"
-      - "bug"
+    semver-increment: "patch"
+    when:
+      labels:
+        - "fix"
+        - "bugfix"
+        - "bug"
   - title: "⚡ Performance ⚡"
-    labels:
-      - "performance"
+    semver-increment: "patch"
+    when:
+      labels:
+        - "performance"
   - title: "🔧 Maintenance 🔧"
-    labels:
-      - "chore"
-      - "documentation"
-      - "maintenance"
-      - "repo"
-      - "dependencies"
-      - "github_actions"
-      - "style"
-      - "build"
-      - "revert"
-      - "translations"
+    semver-increment: "patch"
+    when:
+      labels:
+        - "chore"
+        - "documentation"
+        - "maintenance"
+        - "repo"
+        - "dependencies"
+        - "github_actions"
+        - "style"
+        - "build"
+        - "revert"
+        - "translations"
     collapse-after: 1
   - title: "🎓 Code Quality 🎓"
-    labels:
-      - "code-quality"
-      - "refactor"
+    semver-increment: "patch"
+    when:
+      labels:
+        - "code-quality"
+        - "refactor"
+  - title: "patch-version-resolver"
+    type: version-resolver
+    semver-increment: "patch"
+    when:
+      labels:
+        - "CI"
+        - "test"
 autolabeler:
   - label: "breaking-change"
     title:
@@ -83,28 +102,6 @@ autolabeler:
     files:
       - "custom_components/openevse/translations/**/*"
 version-resolver:
-  major:
-    labels:
-      - "breaking-change"
-  minor:
-    labels:
-      - "feature"
-      - "enhancement"
-  patch:
-    labels:
-      - "bug"
-      - "fix"
-      - "bugfix"
-      - "performance"
-      - "refactor"
-      - "style"
-      - "build"
-      - "chore"
-      - "documentation"
-      - "CI"
-      - "test"
-      - "code-quality"
-      - "revert"
   default: patch
 template: |
   [![Downloads for this release](https://img.shields.io/github/downloads/firstof9/openevse/$RESOLVED_VERSION/total.svg)](https://github.com/firstof9/openevse/releases/$RESOLVED_VERSION)
